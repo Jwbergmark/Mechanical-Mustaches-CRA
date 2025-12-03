@@ -22,6 +22,7 @@ import edu.wpi.first.networktables.NetworkTablesJNI;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
+import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.Robot;
 import java.awt.Desktop;
 import java.io.IOException;
@@ -351,7 +352,7 @@ public class Vision
   /**
    * Camera Enum to select each camera
    */
-  enum Cameras
+  public enum Cameras
   {
 
     LEFT_CAM("LeftCamera",
@@ -643,5 +644,10 @@ public class Vision
 
 
   }
+
+  // public Command aprilTagAlignCommand(SwerveSubsystem swerve) {
+  //   addRequirements(swerve);
+  //   return 
+  // }
 
 }
