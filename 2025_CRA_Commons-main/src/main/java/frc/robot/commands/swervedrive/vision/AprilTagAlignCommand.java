@@ -25,21 +25,43 @@ public class AprilTagAlignCommand extends Command {
         addRequirements(swerve);
     }
 
+      /**
+     * Returns the ID of the closest visible AprilTag.
+     */
+    private int getClosestVisibleTag() {
+        double closestDistance = Double.MAX_VALUE;
+        int bestTagId = 0;
+
+        for (Vision.Cameras cam : Vision.Cameras.values()) {
+            for (var result : cam.resultsList) {
+                if (!result.hasTargets()) continue;
+
+                for (var target : result.getTargets()) {
+                    double distance = vision.getDistanceFromAprilTag(target.getFiducialId());
+                    if (distance >= 0 && distance < closestDistance) {
+                        closestDistance = distance;
+                        bestTagId = target.getFiducialId();
+                    }
+                }
+            }
+        }
+
+        return bestTagId;
+    }
+
     @Override
     public void execute() {
-        // Find the closest visible tag
+        // Finds the closest visible tag
         int closestTagId = getClosestVisibleTag();
         SmartDashboard.putNumber("ClosestAprilTagID", getClosestVisibleTag());
         if (closestTagId == 0) {
-            // No tag visible → hold still
+            // No tag visible -> don't move
             swerve.drive(new Translation2d(0, 0), 0, true);
             return;
         }
 
-        // Compute target pose in front of tag
+        // Drive to closest tag
         Pose2d targetPose = Vision.getAprilTagPose(closestTagId, new Transform2d(-DESIRED_DISTANCE, 0, null));
-
-        // Drive to that pose
         swerve.driveToPose(targetPose);
     }
 
@@ -64,27 +86,5 @@ public class AprilTagAlignCommand extends Command {
         swerve.drive(new Translation2d(0, 0), 0, true); // stop robot
     }
 
-    /**
-     * Returns the ID of the closest visible AprilTag.
-     */
-    private int getClosestVisibleTag() {
-        double closestDistance = Double.MAX_VALUE;
-        int bestTagId = 0;
-
-        for (Vision.Cameras cam : Vision.Cameras.values()) {
-            for (var result : cam.resultsList) {
-                if (!result.hasTargets()) continue;
-
-                for (var target : result.getTargets()) {
-                    double distance = vision.getDistanceFromAprilTag(target.getFiducialId());
-                    if (distance >= 0 && distance < closestDistance) {
-                        closestDistance = distance;
-                        bestTagId = target.getFiducialId();
-                    }
-                }
-            }
-        }
-
-        return bestTagId;
-    }
+  
 }

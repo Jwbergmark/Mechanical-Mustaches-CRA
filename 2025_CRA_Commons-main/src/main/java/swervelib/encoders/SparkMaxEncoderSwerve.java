@@ -63,7 +63,7 @@ public class SparkMaxEncoderSwerve extends SwerveAbsoluteEncoder
       throw new RuntimeException("Motor given to instantiate SparkMaxEncoder is not a CANSparkMax");
     }
   }
-
+  
   @Override
   public void close()
   {
